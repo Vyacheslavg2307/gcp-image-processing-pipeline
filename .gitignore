@@ -1,0 +1,42 @@
+# Terraform files
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfvars.backup
+.terraform.tfstate.lock.info
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Sensitive data
+*.pem
+*.key
+*_rsa
+*_rsa.pub
+
+# Function source code (if using local development)
+functions/**/node_modules/
+functions/**/__pycache__/
+functions/**/*.pyc
+functions/**/.venv/
+functions/**/venv/
+quick-test.sh
+TEST_RESULTS.md
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Backup files
+*.bak
+*.orig
+
+# Environment files
+.env
+.env.local
