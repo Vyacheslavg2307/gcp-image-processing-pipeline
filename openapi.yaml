@@ -1,0 +1,128 @@
+swagger: '2.0'
+info:
+  title: Image Upload API
+  version: '1.0'
+  description: API for generating signed URLs for direct image uploads to Cloud Storage
+  contact:
+    name: Support
+
+host: "GATEWAY_HOSTNAME"
+basePath: /v1
+schemes:
+  - https
+
+consumes:
+  - application/json
+produces:
+  - application/json
+
+paths:
+  /signed-url:
+    post:
+      summary: Generate a signed URL for image upload
+      description: >
+        Generates a signed URL for direct image uploads to Cloud Storage.
+        The returned URL can be used with HTTP PUT to upload images directly.
+      operationId: generateSignedUrl
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: body
+          description: Upload parameters
+          required: true
+          schema:
+            type: object
+            required:
+              - filename
+            properties:
+              filename:
+                type: string
+                example: my-image.jpg
+                description: Name of the file to upload (will be the object key in Cloud Storage)
+              content_type:
+                type: string
+                default: image/jpeg
+                example: image/jpeg
+                description: MIME type of the file (image/jpeg, image/png, image/gif, image/webp)
+      responses:
+        '200':
+          description: Signed URL generated successfully
+          schema:
+            type: object
+            properties:
+              url:
+                type: string
+                example: "https://storage.googleapis.com/bucket-name/my-image.jpg?X-Goog-Algorithm=..."
+                description: The signed URL that can be used with HTTP PUT to upload the image
+              filename:
+                type: string
+                example: my-image.jpg
+                description: The filename/object key in Cloud Storage
+              bucket:
+                type: string
+                example: project-uploads
+                description: The Cloud Storage bucket name
+              content_type:
+                type: string
+                example: image/jpeg
+                description: MIME type of the file
+              expires_in_seconds:
+                type: integer
+                example: 900
+                description: Seconds until the signed URL expires (default 15 minutes)
+              method:
+                type: string
+                example: PUT
+                description: HTTP method to use (always PUT)
+        '400':
+          description: Bad request - missing or invalid parameters
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "filename is required"
+        '500':
+          description: Internal server error
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Internal server error"
+      x-google-backend:
+        address: ${function_url}
+        protocol: h2
+        disable_auth: true
+
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Verify API Gateway is operational
+      operationId: healthCheck
+      responses:
+        '200':
+          description: API is healthy
+          schema:
+            type: object
+            properties:
+              status:
+                type: string
+                example: healthy
+      x-google-backend:
+        address: ${function_url}
+        protocol: h2
+        disable_auth: true
+
+securityDefinitions:
+  api_key:
+    type: apiKey
+    name: Authorization
+    in: header
+    description: Optional API Key for additional security (not enforced by API Gateway by default)
+
+# CORS configuration
+x-google-allow: all
